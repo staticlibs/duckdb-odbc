@@ -12,7 +12,9 @@ The repository is a Cargo workspace, with a `Makefile` for the common build and 
 - `crates/odbc-defs`: the ODBC definitions (`sql.h`, `sqlext.h`, `sqltypes.h`, `sqlucode.h`, `odbcinst.h`).
 - `crates/tests`: the test suite. It loads a driver library at run time and calls it directly, without a driver
   manager.
-- `winsetup`: the Windows DSN setup dialog and installer (C, built with CMake on Windows).
+- `winsetup`: the Windows DSN setup dialog and `odbc_install.exe` (C, built with CMake on Windows).
+- `winsetup/config`: the Windows configuration tool for data sources (Rust, a separate Cargo project).
+- `winsetup/installer`: the Windows MSI installer (WiX, Python). Its README has the build steps for Windows.
 
 ## Dependencies
 
@@ -62,8 +64,8 @@ python3 scripts/check_exported_symbols.py build/release/libduckdb_odbc.so
 ## Installing
 
 Linux and macOS: `linux_setup/unixodbc_setup.sh -u -D /path/to/libduckdb_odbc.so` registers the driver and a `DuckDB`
-DSN in the user-level unixODBC configuration (`-s` for the system level). Windows: `odbc_install.exe /Install` from
-the release archive.
+DSN in the user-level unixODBC configuration (`-s` for the system level). Windows: the MSI
+installer, or `odbc_install.exe /Install` from the release archive.
 
 ## Formatting and linting
 

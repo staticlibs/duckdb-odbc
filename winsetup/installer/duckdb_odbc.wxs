@@ -1,0 +1,136 @@
+﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+    <!-- The versions come from create_installer.py. The names are only changed to test the installer: a test package
+         does not touch an installed driver. -->
+    <?ifndef DriverVersion ?>
+        <?error Use create_installer.py to build the installer ?>
+    <?endif ?>
+    <?ifndef ProductName ?>
+        <?define ProductName = "DuckDB ODBC (EXPERIMENTAL)" ?>
+    <?endif ?>
+    <?ifndef UpgradeCode ?>
+        <?define UpgradeCode = "9f5a6af8-f6e2-11ef-a350-e86a6416a6f5" ?>
+    <?endif ?>
+    <?ifdef DirectoryName ?>
+        <?ifndef DriverComponentGuid ?>
+            <?error DriverComponentGuid must be changed together with DirectoryName ?>
+        <?endif ?>
+    <?else ?>
+        <?define DirectoryName = "DuckDB" ?>
+        <!-- It has to be the same in all versions, upgrades find the old directory with it -->
+        <?define DriverComponentGuid = "3623741A-153B-5EB4-A78C-7BFC12670D82" ?>
+    <?endif ?>
+    <?ifndef DriverName ?>
+        <?define DriverName = "DuckDB Driver" ?>
+    <?endif ?>
+    <?ifndef DsnName ?>
+        <?define DsnName = "DuckDB" ?>
+    <?endif ?>
+
+    <Package Language="1033" Manufacturer="DuckDB Foundation" Name="$(ProductName)" Scope="perMachine" UpgradeCode="$(UpgradeCode)" Version="$(PackageVersion)" InstallerVersion="500">
+
+        <SummaryInformation Description="$(ProductName) $(DriverVersion)" />
+
+        <StandardDirectory Id="ProgramFiles64Folder">
+            <Directory Id="INSTALLFOLDER" Name="$(DirectoryName)">
+                <Component Id="comp_duckdb_odbc.dll" Guid="$(DriverComponentGuid)" Bitness="always64">
+                    <File Id="duckdb_odbc.dll" Name="duckdb_odbc.dll" KeyPath="yes" DiskId="1" Source="$(DistDir)/duckdb_odbc.dll" />
+                </Component>
+                <Component Id="comp_duckdb_odbc_setup.dll" Bitness="always64">
+                    <File Id="duckdb_odbc_setup.dll" Name="duckdb_odbc_setup.dll" KeyPath="yes" DiskId="1" Source="$(DistDir)/duckdb_odbc_setup.dll" />
+                </Component>
+                <Component Id="comp_duckdb_odbc_config.exe" Bitness="always64">
+                    <File Id="duckdb_odbc_config.exe" Name="duckdb_odbc_config.exe" KeyPath="yes" DiskId="1" Source="$(DistDir)/duckdb_odbc_config.exe" />
+                </Component>
+                <Component Id="comp_odbcinst.ini">
+                    <RegistryKey Root="HKLM" Key="SOFTWARE\ODBC\ODBCINST.INI\$(DriverName)" ForceDeleteOnUninstall="yes">
+                        <RegistryValue Type="string" Name="APILevel" Value="1"/>
+                        <RegistryValue Type="string" Name="ConnectFunctions" Value="YYN"/>
+                        <RegistryValue Type="string" Name="Driver" Value="[INSTALLFOLDER]duckdb_odbc.dll" KeyPath="yes"/>
+                        <RegistryValue Type="string" Name="DriverODBCVer" Value="3.0"/>
+                        <RegistryValue Type="string" Name="Setup" Value="[INSTALLFOLDER]duckdb_odbc_setup.dll"/>
+                        <RegistryValue Type="string" Name="SQLLevel" Value="3"/>
+                        <RegistryValue Type="integer" Name="UsageCount" Value="1"/>
+                    </RegistryKey>
+                </Component>
+                <Component Id="comp_odbc_drivers">
+                    <RegistryValue Root="HKLM" Key="SOFTWARE\ODBC\ODBCINST.INI\ODBC Drivers" Type="string" Name="$(DriverName)" Value="Installed" KeyPath="yes"/>
+                </Component>
+                <Component Id="comp_odbc.ini">
+                    <RegistryKey Root="HKLM" Key="SOFTWARE\ODBC\ODBC.INI\$(DsnName)" ForceDeleteOnUninstall="yes">
+                        <RegistryValue Type="string" Name="Driver" Value="[INSTALLFOLDER]duckdb_odbc.dll" KeyPath="yes"/>
+                    </RegistryKey>
+                </Component>
+                <!-- An upgrade keeps the database that the user has chosen -->
+                <Component Id="comp_odbc.ini_database" NeverOverwrite="yes">
+                    <RegistryValue Root="HKLM" Key="SOFTWARE\ODBC\ODBC.INI\$(DsnName)" Type="string" Name="database" Value=":memory:" KeyPath="yes"/>
+                </Component>
+                <Component Id="comp_odbc_data_sources">
+                    <RegistryValue Root="HKLM" Key="SOFTWARE\ODBC\ODBC.INI\ODBC Data Sources" Type="string" Name="$(DsnName)" Value="$(DriverName)" KeyPath="yes"/>
+                </Component>
+            </Directory>
+        </StandardDirectory>
+
+        <StandardDirectory Id="ProgramMenuFolder">
+            <Component Id="comp_shortcut">
+                <Shortcut Id="shortcut_duckdb_odbc_config" Name="$(DirectoryName) ODBC Configuration" Target="[INSTALLFOLDER]duckdb_odbc_config.exe" WorkingDirectory="INSTALLFOLDER" Icon="icon.ico" />
+                <RegistryValue Root="HKCU" Key="Software\$(DirectoryName)\ODBC Installer" Type="integer" Name="shortcut" Value="1" KeyPath="yes" />
+            </Component>
+        </StandardDirectory>
+
+        <StandardDirectory Id="PersonalFolder">
+            <Directory Id="Power BI Desktop" Name="Power BI Desktop">
+                <Directory Id="Custom Connectors" Name="Custom Connectors">
+                    <Component Id="comp_duckdb_power_query_connector.mez" Bitness="always64">
+                        <File Id="duckdb_power_query_connector.mez" Name="duckdb-power-query-connector.mez" KeyPath="yes" DiskId="1" Source="$(DistDir)/duckdb-power-query-connector.mez" />
+                    </Component>
+                </Directory>
+            </Directory>
+        </StandardDirectory>
+        
+        <Feature Id="odbc" AllowAbsent="no" AllowAdvertise="no" ConfigurableDirectory="INSTALLFOLDER" Display="expand" Level="1" Title="ODBC Driver" Description="ODBC shared library and configuration utility.">
+            <ComponentRef Id="comp_duckdb_odbc.dll" />
+            <ComponentRef Id="comp_duckdb_odbc_setup.dll" />
+            <ComponentRef Id="comp_duckdb_odbc_config.exe" />
+            <ComponentRef Id="comp_shortcut" />
+            <ComponentRef Id="comp_odbcinst.ini" />
+            <ComponentRef Id="comp_odbc_drivers" />
+            <ComponentRef Id="comp_odbc.ini" />
+            <ComponentRef Id="comp_odbc.ini_database" />
+            <ComponentRef Id="comp_odbc_data_sources" />
+        </Feature>
+        <Feature Id="powerbi" AllowAbsent="yes" AllowAdvertise="no" Display="expand" Level="2" Title="Power Query Connector" Description="Power Query Connector by MotherDuck. Installed into 'Documents\Power BI Desktop\Custom Connectors'.">
+            <ComponentRef Id="comp_duckdb_power_query_connector.mez" />
+        </Feature>
+
+        <CustomAction Id="postinstall" Return="asyncNoWait" Impersonate="yes" ExeCommand="--postinstall" FileRef="duckdb_odbc_config.exe" />
+        <UI>
+            <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="postinstall" Condition="(NOT REMOVE) AND (WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1)" />
+        </UI>
+
+        <Icon Id="icon.ico" SourceFile="resources\icon.ico" />
+        <!-- The old version is removed after the new one is installed. Removed first, it would take the settings of the
+             data source with it. -->
+        <MajorUpgrade Schedule="afterInstallExecute" AllowDowngrades="no" AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A later version of [ProductName] is already installed. Setup will now exit." IgnoreRemoveFailure="no" />
+        <!-- "a": files are always replaced. The driver has no version resource and DuckDB ODBC 2.0.1 and older had one,
+             without this Windows Installer would keep the old driver in an upgrade. -->
+        <Property Id="REINSTALLMODE" Value="amus" />
+        <!-- An upgrade stays in the directory of the old version, unless another one is specified -->
+        <Property Id="PREVIOUSFOLDER" Secure="yes">
+            <ComponentSearch Id="search_previous_folder" Guid="$(DriverComponentGuid)" Type="file" />
+        </Property>
+        <SetProperty Id="INSTALLFOLDER" Value="[PREVIOUSFOLDER]" After="AppSearch" Sequence="first" Condition="PREVIOUSFOLDER AND WIX_UPGRADE_DETECTED AND NOT INSTALLFOLDER" />
+        <Media Id="1" Cabinet="Application.cab" EmbedCab="yes" />
+        <Property Id="ARPPRODUCTICON" Value="icon.ico" />
+        <Property Id="ARPCOMMENTS" Value="DuckDB ODBC driver $(DriverVersion)" />
+        <Property Id="ARPHELPLINK" Value="https://duckdb.org/docs/stable/clients/odbc/windows" />
+        <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
+        <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Open ODBC Configuration Tool" />
+        <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+        <ui:WixUI Id="WixUI_FeatureTree"  InstallDirectory="INSTALLFOLDER" />
+        <WixVariable Id="WixUILicenseRtf" Value="resources\LICENSE.rtf" />
+        <WixVariable Id="WixUIBannerBmp" Value="resources\top.bmp" />
+        <WixVariable Id="WixUIDialogBmp" Value="resources\greetings.bmp" />
+
+    </Package>
+</Wix>

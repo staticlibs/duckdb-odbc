@@ -252,6 +252,20 @@ jobs:
           cmake -S winsetup -B build/winsetup -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=%CD%\build\release\bin
           cmake --build build/winsetup --config Release
 
+      - name: Build configuration tool
+        shell: cmd
+        working-directory: winsetup/config
+        env:
+          RUSTC_WRAPPER: ''
+          TEST_CONFIG: ${{ matrix.test && inputs.skip_tests != 'true' }}
+        run: |
+          rustup toolchain install 1.70.0 --profile minimal --target ${{ matrix.rust_target }} || exit /b 1
+          if "%TEST_CONFIG%" == "true" (
+            cargo +1.70.0 test --release --locked --target ${{ matrix.rust_target }} || exit /b 1
+          )
+          cargo +1.70.0 build --release --locked --target ${{ matrix.rust_target }} || exit /b 1
+          copy /y target\${{ matrix.rust_target }}\release\duckdb_odbc_config.exe ..\..\build\release\bin\ || exit /b 1
+
       - name: Check exported symbols
         shell: cmd
         run: |
@@ -300,6 +314,55 @@ jobs:
           timestamp-rfc3161:            http://timestamp.acs.microsoft.com
           timestamp-digest:             SHA256
 
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build MSI installer
+        run: python winsetup/installer/create_installer.py --arch ${{ matrix.arch }}
+
+      - name: Sign MSI installer with Azure Trusted Signing (TM)
+        if: github.repository == 'duckdb/duckdb-odbc' && github.event_name != 'pull_request'
+        uses: azure/trusted-signing-action@v2
+        with:
+          azure-tenant-id:              ${{ secrets.AZURE_CODESIGN_TENANT_ID }}
+          azure-client-id:              ${{ secrets.AZURE_CODESIGN_CLIENT_ID }}
+          azure-client-secret:          ${{ secrets.AZURE_CODESIGN_CLIENT_SECRET }}
+          endpoint:                     ${{ env.AZURE_CODESIGN_ENDPOINT }}
+          trusted-signing-account-name: ${{ env.AZURE_CODESIGN_ACCOUNT }}
+          certificate-profile-name:     ${{ env.AZURE_CODESIGN_PROFILE }}
+          files-folder:                 ${{ github.workspace }}/winsetup/installer
+          files-folder-filter:          msi
+          files-folder-recurse:         false
+          file-digest:                  SHA256
+          timestamp-rfc3161:            http://timestamp.acs.microsoft.com
+          timestamp-digest:             SHA256
+
+      # the tests of the real package refuse to run if the driver is registered
+      - name: Remove ODBC setup
+        if: ${{ matrix.test && inputs.skip_tests != 'true' }}
+        shell: bash
+        run: ./build/release/bin/odbc_install.exe //CI //Uninstall
+
+      - name: Test MSI installer
+        if: ${{ matrix.test && inputs.skip_tests != 'true' }}
+        run: python winsetup/installer/tests/test_installer.py
+
+      - name: Test the real MSI installer
+        if: ${{ matrix.test && inputs.skip_tests != 'true' }}
+        env:
+          INSTALLER_TEST_REAL: 1
+        run: python winsetup/installer/tests/test_installer.py
+
+      - name: Upload MSI installer test logs
+        if: ${{ !cancelled() && matrix.test && inputs.skip_tests != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: odbc-windows-${{ matrix.arch }}-msi-test-logs
+          path: winsetup/installer/tests/logs
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Deploy
         shell: bash
         env:
@@ -311,14 +374,21 @@ jobs:
             ./build/release/bin/duckdb_odbc.dll       \
             ./build/release/bin/duckdb_odbc_setup.dll \
             ./build/release/bin/odbc_install.exe
+          cp winsetup/installer/duckdb_odbc.msi duckdb_odbc-windows-${{ matrix.arch }}.msi
           export UPLOAD_ASSETS_TO_STAGING_TARGET=${{ inputs.duckdb_version }}
-          ./scripts/upload-assets-to-staging.sh github_release duckdb_odbc-windows-${{ matrix.arch }}.zip
+          ./scripts/upload-assets-to-staging.sh github_release duckdb_odbc-windows-${{ matrix.arch }}.zip duckdb_odbc-windows-${{ matrix.arch }}.msi
 
       - uses: actions/upload-artifact@v4
         with:
           name: odbc-windows-${{ matrix.arch }}
           path: |
             duckdb_odbc-windows-${{ matrix.arch }}.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: odbc-windows-${{ matrix.arch }}-msi
+          path: |
+            duckdb_odbc-windows-${{ matrix.arch }}.msi
 
   odbc-macos:
     name: macOS (${{ matrix.arch }})

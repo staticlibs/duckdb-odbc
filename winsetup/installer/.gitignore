@@ -1,0 +1,7 @@
+/dist
+/.wix
+*.wixpdb
+*.msi
+/tests/logs
+/tests/packages
+__pycache__

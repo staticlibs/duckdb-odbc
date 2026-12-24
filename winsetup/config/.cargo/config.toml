@@ -1,0 +1,3 @@
+# The C runtime is a part of the executable, so the Visual C++ redistributable does not have to be installed
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]
