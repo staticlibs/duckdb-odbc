@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 3.15)
 project(odbc_install)
 
 find_package(ODBC REQUIRED)

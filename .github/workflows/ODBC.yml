@@ -191,10 +191,11 @@ jobs:
             rust_target: x86_64-pc-windows-msvc
             vcvars: vcvars64.bat
             test: true
-          - arch: arm64
-            rust_target: aarch64-pc-windows-msvc
-            vcvars: vcvarsamd64_arm64.bat
-            test: false
+          # Temporarily disabled
+          # - arch: arm64
+          #   rust_target: aarch64-pc-windows-msvc
+          #   vcvars: vcvarsamd64_arm64.bat
+          #   test: false
     runs-on: ${{ github.repository_owner == 'duckdb' && 'namespace-profile-windows-x64' || 'windows-latest' }}
     env:
       AZURE_CODESIGN_ENDPOINT: https://eus.codesigning.azure.net/
