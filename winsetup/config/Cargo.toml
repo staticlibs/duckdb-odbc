@@ -3,9 +3,8 @@ name = "duckdb_odbc_config"
 version = "1.1.0"
 authors = ["alex@staticlibs.net"]
 edition = "2018"
-rust-version = "1.70"
 
-# Not a part of the workspace of the driver: Rust 1.70 cannot read its manifest
+# Not a part of the workspace of the driver: it is only for Windows, and has its own dependencies and patches
 [workspace]
 
 [build-dependencies]

@@ -13,7 +13,7 @@ Build
 Necessary tools, for x64:
 
 - Visual Studio 2026 or 2022, or their Build Tools, with the C++ workload (it includes CMake)
-- Rust (stable, MSVC), and the toolchain 1.70.0 for the configuration tool
+- Rust (stable, MSVC)
 - LLVM (`libclang.dll`, for the bindings of the driver)
 - Python 3, Git, and the [.NET SDK](https://dotnet.microsoft.com/download)
 
@@ -31,9 +31,8 @@ cmake -S winsetup -B build/winsetup -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Rele
 cmake --build build/winsetup
 
 rem configuration tool
-rustup toolchain install 1.70.0 --profile minimal
 cd winsetup\config
-cargo +1.70.0 build --release --locked
+cargo build --release --locked
 copy target\release\duckdb_odbc_config.exe ..\..\build\release\bin\
 cd ..\..
 

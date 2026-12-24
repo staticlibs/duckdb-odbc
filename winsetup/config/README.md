@@ -8,7 +8,7 @@ Configuration settings can be set as Registry values for the particular Data Sou
 Build
 -----
 
-Windows and Rust 1.70 or newer are necessary. The project uses the forks of two libraries, Cargo downloads the commits of them that are set in `Cargo.toml`. CI builds it with Rust 1.70, so it is not a part of the Cargo workspace of the driver:
+Windows and Rust (stable) are necessary, as for the driver. The project uses the forks of two libraries, Cargo downloads the commits of them that are set in `Cargo.toml`. It is not a part of the Cargo workspace of the driver:
 
 ```
 cd winsetup\config

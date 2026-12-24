@@ -266,11 +266,10 @@ jobs:
           RUSTC_WRAPPER: ''
           TEST_CONFIG: ${{ matrix.test && inputs.skip_tests != 'true' }}
         run: |
-          rustup toolchain install 1.70.0 --profile minimal --target ${{ matrix.rust_target }} || exit /b 1
           if "%TEST_CONFIG%" == "true" (
-            cargo +1.70.0 test --release --locked --target ${{ matrix.rust_target }} || exit /b 1
+            cargo test --release --locked --target ${{ matrix.rust_target }} || exit /b 1
           )
-          cargo +1.70.0 build --release --locked --target ${{ matrix.rust_target }} || exit /b 1
+          cargo build --release --locked --target ${{ matrix.rust_target }} || exit /b 1
           copy /y target\${{ matrix.rust_target }}\release\duckdb_odbc_config.exe ..\..\build\release\bin\ || exit /b 1
 
       - name: Check exported symbols
