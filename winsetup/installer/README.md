@@ -12,12 +12,12 @@ Build
 
 Necessary tools, for x64:
 
-- Visual Studio 2022 or its Build Tools with the C++ workload (it includes CMake)
+- Visual Studio 2026 or 2022, or their Build Tools, with the C++ workload (it includes CMake)
 - Rust (stable, MSVC), and the toolchain 1.70.0 for the configuration tool
 - LLVM (`libclang.dll`, for the bindings of the driver)
 - Python 3, Git, and the [.NET SDK](https://dotnet.microsoft.com/download)
 
-Run in the "x64 Native Tools Command Prompt for VS 2022", in the root of the repository:
+Run in the "x64 Native Tools Command Prompt" of Visual Studio, in the root of the repository:
 
 ```
 mkdir build\release\bin
