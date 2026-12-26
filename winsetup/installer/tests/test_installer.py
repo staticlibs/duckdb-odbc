@@ -89,10 +89,10 @@ released.version = "121.1.1.0"
 
 
 def create_released_dist():
-  """The driver of the first releases has a version resource and the current one has none, Windows Installer does not
-  replace such files by default. Any library with a version can take its place."""
+  """Its driver is another build with the same version, Windows Installer does not replace such files by default"""
   shutil.copytree(installer.dist_dir, released_dist_dir)
-  shutil.copyfile(path.join(os.environ["SystemRoot"], "System32", "odbc32.dll"), path.join(released_dist_dir, DLL))
+  with open(path.join(released_dist_dir, DLL), "ab") as f:
+    f.write(b"another build")
 
 
 def documents_dir():

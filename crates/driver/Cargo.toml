@@ -12,3 +12,6 @@ crate-type = ["cdylib"]
 duckdb-neo.workspace = true
 jiff.workspace = true
 odbc-defs.workspace = true
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3.0"
