@@ -1,9 +1,7 @@
 // Microsoft Visual C++ generated resource script.
 //
 #include "resource.h"
-
-#define version(major,minor,patch)	major,minor,patch,1
-#define sversion(major,minor,patch)	#major "." #minor "." #patch "\0"
+#include "duckdb_odbc_version.h"
 
 #define APSTUDIO_READONLY_SYMBOLS
 /////////////////////////////////////////////////////////////////////////////
@@ -67,8 +65,8 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION version(11,44,0)
- PRODUCTVERSION version(11,44,0)
+ FILEVERSION FILE_VERSION_NUMBERS
+ PRODUCTVERSION PRODUCT_VERSION_NUMBERS
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -85,11 +83,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "DuckDB Engineering B.V."
             VALUE "FileDescription", "DuckDB ODBC Setup DLL"
-            VALUE "FileVersion", sversion(11,44,0)
+            VALUE "FileVersion", FILE_VERSION_STRING
             VALUE "InternalName", "duckdb_odbc_setup.dll"
             VALUE "OriginalFilename", "duckdb_odbc_setup.dll"
             VALUE "ProductName", "DuckDB"
-            VALUE "ProductVersion", sversion(11,44,0)
+            VALUE "ProductVersion", PRODUCT_VERSION_STRING
         END
     END
     BLOCK "VarFileInfo"

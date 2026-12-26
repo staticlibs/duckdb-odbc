@@ -11,6 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from driver_version import driver_version
+
 REPO_DIR = Path(__file__).resolve().parent.parent
 BIN_DIR = REPO_DIR / 'build' / 'release' / 'bin'
 CONFIG_DIR = REPO_DIR / 'winsetup' / 'config'
@@ -63,6 +65,9 @@ def main():
         if shutil.which(tool) is None:
             sys.exit(f'ERROR: {tool} is not found, see winsetup/installer/README.md')
     vcvars = find_vcvars()
+    # for the driver and the setup library
+    os.environ['DUCKDB_ODBC_VERSION'] = '.'.join(map(str, driver_version()))
+    print(f"Driver version: {os.environ['DUCKDB_ODBC_VERSION']}", flush=True)
     BIN_DIR.mkdir(parents=True, exist_ok=True)
 
     print('=== Setup library', flush=True)

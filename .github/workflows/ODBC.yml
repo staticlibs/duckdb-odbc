@@ -74,6 +74,11 @@ jobs:
           fetch-depth: 0
           ref: ${{ inputs.git_ref }}
 
+      - name: Set driver version
+        run: |
+          version=$(python3 scripts/driver_version.py)
+          echo "DUCKDB_ODBC_VERSION=$version" | tee -a "$GITHUB_ENV"
+
       - name: Restore cargo cache
         id: cargo-cache
         uses: actions/cache/restore@v4
@@ -98,6 +103,7 @@ jobs:
           -v.:/duckdb                       \
           -w /duckdb                        \
           -e CARGO_HOME=/duckdb/cargo-home  \
+          -e DUCKDB_ODBC_VERSION            \
           -e CC="ccache cc"                 \
           -e CXX="ccache c++"               \
           -e CCACHE_DIR=/duckdb/.ccache     \
@@ -214,6 +220,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Set driver version
+        shell: bash
+        run: |
+          version=$(python scripts/driver_version.py)
+          echo "DUCKDB_ODBC_VERSION=$version" | tee -a "$GITHUB_ENV"
 
       - name: Dependencies
         shell: bash
@@ -426,6 +438,11 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ inputs.git_ref }}
+
+      - name: Set driver version
+        run: |
+          version=$(python3 scripts/driver_version.py)
+          echo "DUCKDB_ODBC_VERSION=$version" | tee -a "$GITHUB_ENV"
 
       - uses: actions/setup-python@v5
         with:

@@ -34,7 +34,6 @@ else:
     "ProductName": "DuckDB ODBC Installer Test",
     "UpgradeCode": "b7c0a3de-51b4-4d0c-8f0e-6a1f3f1f9c42",
     "DirectoryName": "DuckDB ODBC Installer Test",
-    # WiX makes it from the path for experimental_1.wxs, it is not a random one
     "DriverComponentGuid": "5BA4D5AB-511C-5246-A01D-6A30F7E7C47F",
     "DriverName": "DuckDB Installer Test Driver",
     "DsnName": "DuckDB Installer Test",
@@ -42,8 +41,8 @@ else:
 
 logs_dir = path.join(tests_dir, "logs")
 packages_dir = path.join(tests_dir, "packages")
-# the files of the first release
-released_dist_dir = path.join(packages_dir, "released_dist")
+# the files of the older package
+older_dist_dir = path.join(packages_dir, "older_dist")
 install_dir = path.join(os.environ["ProgramW6432"], names["DirectoryName"])
 custom_dir = path.join(os.environ["ProgramW6432"], names["DirectoryName"] + " Custom")
 shortcut = path.join(os.environ["ProgramData"], "Microsoft", "Windows", "Start Menu", "Programs",
@@ -73,25 +72,25 @@ class Package:
     self.path = path.join(packages_dir, file_name)
     self.revision = revision
     self.bundle_args = bundle_args
-    self.version = installer.package_version(revision)
+    self.version = installer.package_version(driver_version, revision)
 
   def build(self):
     defines = ["{}={}".format(k, v) for k, v in names.items()]
     installer.bundle_msi(self.path, defines, self.revision, **self.bundle_args)
 
 
+driver_version = installer.find_driver_version()
 current = Package("current.msi", installer.installer_revision)
 # the same version, but another product code
 rebuilt = Package("rebuilt.msi", installer.installer_revision)
 newer = Package("newer.msi", installer.installer_revision + 1)
-released = Package("released.msi", 0, source=path.join("tests", "experimental_1.wxs"), dist=released_dist_dir)
-released.version = "121.1.1.0"
+older = Package("older.msi", installer.installer_revision - 1, dist=older_dist_dir)
 
 
-def create_released_dist():
-  """Its driver is another build with the same version, Windows Installer does not replace such files by default"""
-  shutil.copytree(installer.dist_dir, released_dist_dir)
-  with open(path.join(released_dist_dir, DLL), "ab") as f:
+def create_older_dist():
+  """The driver is another build with the same version, Windows Installer does not replace such files by default"""
+  shutil.copytree(installer.dist_dir, older_dist_dir)
+  with open(path.join(older_dist_dir, DLL), "ab") as f:
     f.write(b"another build")
 
 
@@ -189,9 +188,9 @@ def setUpModule():
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
   installer.ensure_dist()
-  create_released_dist()
+  create_older_dist()
   installer.ensure_wix_installed()
-  to_build = [rebuilt, newer, released]
+  to_build = [rebuilt, newer, older]
   if real:
     current.path = path.join(installer.project_dir, installer.msi_name)
   else:
@@ -281,6 +280,16 @@ class InstallerTest(unittest.TestCase):
 
   # tests
 
+  def test_package_versions_are_ordered(self):
+    # the driver version and the revision of the installer, each one is an upgrade of the one before
+    releases = [((2, 1, 0, 0), 1), ((2, 1, 0, 0), 2), ((2, 1, 0, 1), 1), ((2, 1, 1, 0), 1), ((2, 1, 9, 9), 99),
+      ((2, 1, 10, 0), 1), ((2, 6, 0, 0), 1), ((2, 10, 0, 0), 1), ((3, 0, 0, 0), 1), ((255, 255, 64, 9), 99)]
+    versions = [tuple(map(int, installer.package_version(*release).split("."))) for release in releases]
+    self.assertEqual(sorted(set(versions)), versions)
+    self.assertLess(versions[-1], (255, 255, 65536))
+    for too_big in ((256, 0, 0, 0), (2, 256, 0, 0), (2, 1, 65, 0), (2, 1, 0, 10)):
+      self.assertRaises(SystemExit, installer.package_version, too_big)
+
   def test_registered_driver_is_not_followed(self):
     """The directory of a driver that was not installed by the package is not used for a new installation"""
     if real:
@@ -357,7 +366,7 @@ class InstallerTest(unittest.TestCase):
     """.format(names["DsnName"])
     ps = subprocess.run(["powershell", "-NoProfile", "-Command", script], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
     # a driver that is not a release can have a suffix
-    duckdb_version = installer.find_duckdb_version()
+    duckdb_version = ".".join(map(str, driver_version[:3]))
     self.assertRegex(ps.stdout.decode("utf-8", "replace").strip(), r"^v{}(-\S+)? 3$".format(re.escape(duckdb_version)))
 
   def test_custom_directory(self):
@@ -376,12 +385,6 @@ class InstallerTest(unittest.TestCase):
     self.assert_success(log, "Reconfiguration")
     self.assert_registry_written(log, custom_dir)
     self.assert_installed(custom_dir)
-
-  def test_custom_directory_of_first_release(self):
-    self.install(released, INSTALLFOLDER=custom_dir)
-    self.install(current)
-    self.assert_installed(custom_dir)
-    self.assertFalse(path.exists(install_dir))
 
   def test_custom_directory_can_be_changed(self):
     self.install(current, INSTALLFOLDER=custom_dir)
@@ -416,8 +419,9 @@ class InstallerTest(unittest.TestCase):
     self.assertNotEqual(old.properties["ProductCode"], log.properties["ProductCode"])
     self.assert_installed(database=r"C:\test.db", threads="2")
 
-  def test_upgrade_from_first_release(self):
-    old = self.install(released)
+  def test_upgrade_replaces_driver_with_same_version(self):
+    old = self.install(older)
+    self.assertFalse(filecmp.cmp(path.join(installer.dist_dir, DLL), path.join(install_dir, DLL), shallow=False))
     set_dsn_value("database", r"C:\test.db")
     set_dsn_value("threads", "2")
     self.assert_upgrade(old.properties["ProductCode"], current)

@@ -2,10 +2,11 @@
 """Builds duckdb_odbc.msi from the driver, the setup library and the configuration tool in 'build/release/bin'.
 The Power Query connector is downloaded."""
 
-import argparse, hashlib, os, re, shutil, subprocess, sys, urllib.request
+import argparse, ctypes, hashlib, os, shutil, subprocess, sys, urllib.request
 from os import path
 
-# Increase the revision to release another installer with the same driver
+# Increase the revision to release another installer with the same driver, 99 at most. It can start from 1 again when the
+# version of the driver changes.
 installer_revision = 1
 
 # WiX 6 and newer need a paid license (Open Source Maintenance Fee) in some cases
@@ -54,44 +55,42 @@ def run(args, **kwargs):
     fail("Command failed, code: {}, command: {}".format(res.returncode, " ".join(args)))
 
 
-def find_duckdb_version():
-  """Three numbers. The driver has the DuckDB of libduckdb-sys: 1.20100.0 has DuckDB 2.1.0"""
-  with open(path.join(repo_dir, "Cargo.lock"), encoding="utf-8") as f:
-    m = re.search(r'name = "libduckdb-sys"\nversion = "\d+\.(\d+)\.', f.read())
-  if not m:
-    fail("Cannot find the version of libduckdb-sys in Cargo.lock")
-  number = int(m.group(1))
-  return "{}.{}.{}".format(number // 10000, number // 100 % 100, number % 100)
+def product_version(file_path):
+  """The four numbers of the version resource"""
+  api = ctypes.WinDLL("version")
+  size = api.GetFileVersionInfoSizeW(file_path, None)
+  buf = ctypes.create_string_buffer(max(size, 1))
+  info = ctypes.c_void_p()
+  length = ctypes.c_uint()
+  if not (size and api.GetFileVersionInfoW(file_path, 0, size, buf)
+      and api.VerQueryValueW(buf, "\\", ctypes.byref(info), ctypes.byref(length))):
+    fail("{} has no version, it must be built again".format(file_path))
+  # VS_FIXEDFILEINFO
+  high, low = (ctypes.c_uint32 * 13).from_address(info.value)[4:6]
+  return high >> 16, high & 0xFFFF, low >> 16, low & 0xFFFF
 
 
 def find_driver_version():
-  """Four numbers. A release sets OVERRIDE_GIT_DESCRIBE or has a tag, other builds use the version of DuckDB."""
-  described = os.environ.get("OVERRIDE_GIT_DESCRIBE", "").strip()
-  if not described:
-    try:
-      res = subprocess.run(["git", "describe", "--tags", "--exact-match", "--match", "v*.*.*.*"], cwd=repo_dir,
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-      described = res.stdout.decode("utf-8").strip() if res.returncode == 0 else ""
-    except FileNotFoundError:
-      pass
-  if described:
-    m = re.match(r"v?(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?![\d.])", described)
-    if not m:
-      fail("Cannot get the driver version from: {}".format(described))
-    return ".".join(n or "0" for n in m.groups())
-  return find_duckdb_version() + ".0"
+  """The version is set in the build of the driver, see scripts/driver_version.py"""
+  versions = {}
+  for name in ("duckdb_odbc.dll", "duckdb_odbc_setup.dll"):
+    built = path.join(bin_dir, name)
+    if not path.exists(built):
+      fail("{} not found, see README.md for the build steps".format(built))
+    versions[name] = product_version(built)
+  if len(set(versions.values())) != 1:
+    fail("The files have different versions, they must be built again: {}".format(versions))
+  return versions["duckdb_odbc.dll"]
 
 
-driver_version = find_driver_version()
-
-
-def package_version(revision=installer_revision):
-  """2.0.1.0 becomes 201.0.1. Windows Installer ignores the fourth number."""
-  major, minor, patch, driver_revision = [int(p) for p in driver_version.split(".")]
-  first = major * 100 + minor * 10 + patch
-  if minor > 9 or patch > 9 or first > 255:
-    fail("Version {} does not fit into the version of a package, its first number can be 255 at most".format(driver_version))
-  return "{}.{}.{}".format(first, driver_revision, revision)
+def package_version(driver_version, revision=installer_revision):
+  """The version that Windows Installer compares in an upgrade. It has three numbers, 255.255.65535 at most, so the last
+  one has the patch of DuckDB, the revision of the driver (one digit) and of the installer (two digits):
+  2.1.3.2 with the installer revision 1 becomes 2.1.3201."""
+  major, minor, patch, driver_revision = driver_version
+  if major > 255 or minor > 255 or patch > 64 or driver_revision > 9 or revision > 99:
+    fail("Driver version {} with installer revision {} does not fit into the version of a package".format(driver_version, revision))
+  return "{}.{}.{}".format(major, minor, patch * 1000 + driver_revision * 100 + revision)
 
 
 def sha256(data):
@@ -132,10 +131,12 @@ def ensure_wix_installed():
   print("WiX Toolset is ready, path: {}".format(wix_exe))
 
 
-def bundle_msi(output, defines, revision=installer_revision, source="duckdb_odbc.wxs", arch="amd64", dist=dist_dir):
+def bundle_msi(output, defines, revision=installer_revision, arch="amd64", dist=dist_dir):
   if path.exists(output):
     os.remove(output)
-  version = package_version(revision)
+  numbers = find_driver_version()
+  driver_version = ".".join(map(str, numbers))
+  version = package_version(numbers, revision)
   print("Bundling MSI installer, package version: {}, driver version: {}, path: {} ...".format(version, driver_version, output))
   args = [
     wix_exe,
@@ -148,7 +149,7 @@ def bundle_msi(output, defines, revision=installer_revision, source="duckdb_odbc
   ]
   for define in defines:
     args += ["-d", define]
-  run(args + ["-out", output, source])
+  run(args + ["-out", output, "duckdb_odbc.wxs"])
   validate = [wix_exe, "msi", "validate"]
   for ice in ignored_checks:
     validate += ["-sice", ice]

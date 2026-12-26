@@ -27,6 +27,7 @@ To do them one by one, run in the "x64 Native Tools Command Prompt" of Visual St
 
 ```
 mkdir build\release\bin
+for /f %v in ('python scripts\driver_version.py') do set DUCKDB_ODBC_VERSION=%v
 
 rem driver
 cargo build --release --package duckdb_odbc
@@ -48,7 +49,22 @@ python winsetup\installer\create_installer.py
 
 The script copies these files to `dist`, downloads the Power Query connector and checks its SHA-256. WiX Toolset 5.0.2 is installed into `.wix`. Use `--arch arm64` if the files are built for ARM64.
 
-The driver version comes from `OVERRIDE_GIT_DESCRIBE` or from the tag of the commit, for example `v2.0.1.0`. Other builds use the DuckDB version in `Cargo.lock`. If only the installer is changed, increase `installer_revision` in the script.
+Versions
+--------
+
+`scripts\driver_version.py` finds the version of the driver: the version of DuckDB in `Cargo.lock` and the revision of the driver. The revision comes from `OVERRIDE_GIT_DESCRIBE` or from the tag of the commit, for example `v2.0.1.0`, and is 0 in other builds. It fails if the tag has another DuckDB version. `DUCKDB_ODBC_VERSION` passes the version to the builds of the driver, of the setup library and of `odbc_install.exe`; the installer reads it from the built files.
+
+Windows Installer compares only three numbers, 255.255.65535 at most. The version of the package is `major.minor.(patch * 1000 + driver revision * 100 + installer revision)`:
+
+| Driver | Installer revision | Package |
+|---|---|---|
+| 2.1.0.0 | 1 | 2.1.1 |
+| 2.1.0.0 | 2 | 2.1.2 |
+| 2.1.0.1 | 1 | 2.1.101 |
+| 2.1.3.2 | 1 | 2.1.3201 |
+| 2.10.0.0 | 1 | 2.10.1 |
+
+If only the installer is changed, increase `installer_revision` in `create_installer.py`. A later version replaces an earlier one, and so does another package with the same version, for example a release after a development build. An earlier version is refused. The experimental packages (121.1.1 and 210.0.1) must be removed first, their versions are higher.
 
 An upgrade keeps the settings of the `DuckDB` data source.
 
@@ -61,7 +77,7 @@ The tests install the MSI with `msiexec`, and check its verbose log, the files a
 python winsetup\installer\tests\test_installer.py
 ```
 
-They cover installation, removal, repair, a custom directory, the Power Query connector, a connection with the installed driver, upgrades (from the first release too), a refused downgrade, and the rollback of a failed installation. A single test can be run with `python winsetup\installer\tests\test_installer.py InstallerTest.test_repair`.
+They cover installation, removal, repair, a custom directory, the Power Query connector, a connection with the installed driver, upgrades, a refused downgrade, and the rollback of a failed installation. A single test can be run with `python winsetup\installer\tests\test_installer.py InstallerTest.test_repair`.
 
 The packages of the tests have other names, so they can be used on a machine where the DuckDB ODBC driver is installed. The logs are in `tests\logs`, the packages in `tests\packages`.
 

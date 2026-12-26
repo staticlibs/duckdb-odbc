@@ -77,3 +77,42 @@ fn test_sqlgetinfo_sql_dbms_ver_sqlgetinfow() {
 
     disconnect_from_database(env, dbc);
 }
+
+// "##.##.####" and the version of the driver, whose first three numbers are the version of DuckDB
+#[test]
+fn test_sql_get_info_sql_driver_ver() {
+    let (env, dbc, library_version) = connect_and_get_library_version();
+    let mut buf = [0u8; 64];
+    let mut len: SQLSMALLINT = 0;
+    let ret = unsafe {
+        SQLGetInfo(
+            dbc,
+            SQL_DRIVER_VER,
+            buf.as_mut_ptr().cast(),
+            buf.len() as SQLSMALLINT,
+            &mut len,
+        )
+    };
+    assert_eq!(ret, SQL_SUCCESS);
+    let version = std::str::from_utf8(&buf[..len as usize]).unwrap();
+
+    let (odbc_form, driver_version) = version.split_once(' ').unwrap();
+    let numbers: Vec<u32> = driver_version
+        .split('.')
+        .map(|n| n.parse().unwrap())
+        .collect();
+    let [major, minor, patch, revision] = numbers[..] else {
+        panic!("{version}")
+    };
+    assert_eq!(
+        odbc_form,
+        format!("{major:02}.{minor:02}.{:04}", patch * 100 + revision)
+    );
+    let duckdb_version = library_version.trim_start_matches('v').split('-').next();
+    assert_eq!(
+        duckdb_version,
+        Some(format!("{major}.{minor}.{patch}").as_str())
+    );
+
+    disconnect_from_database(env, dbc);
+}
