@@ -17,7 +17,13 @@ Necessary tools, for x64:
 - LLVM (`libclang.dll`, for the bindings of the driver)
 - Python 3, Git, and the [.NET SDK](https://dotnet.microsoft.com/download)
 
-Run in the "x64 Native Tools Command Prompt" of Visual Studio, in the root of the repository:
+This script does all steps, for x64, in any command prompt:
+
+```
+python scripts\build_windows.py
+```
+
+To do them one by one, run in the "x64 Native Tools Command Prompt" of Visual Studio, in the root of the repository:
 
 ```
 mkdir build\release\bin
