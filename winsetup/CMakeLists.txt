@@ -5,18 +5,14 @@ find_package(ODBC REQUIRED)
 
 # the same version as in the driver, see scripts/driver_version.py
 if(NOT "$ENV{DUCKDB_ODBC_VERSION}" MATCHES
-   "^([0-9]+)\\.([0-9]+)\\.([0-9]+)\\.([0-9]+)$")
+   "^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$")
   message(
     FATAL_ERROR
       "Set the environment variable DUCKDB_ODBC_VERSION to the output of scripts/driver_version.py"
   )
 endif()
-set(PRODUCT_VERSION
-    "${CMAKE_MATCH_1}.${CMAKE_MATCH_2}.${CMAKE_MATCH_3}.${CMAKE_MATCH_4}")
-set(FILE_VERSION
-    "${CMAKE_MATCH_1}${CMAKE_MATCH_2}${CMAKE_MATCH_3}.${CMAKE_MATCH_4}.0.0")
-string(REPLACE "." "," PRODUCT_VERSION_NUMBERS "${PRODUCT_VERSION}")
-string(REPLACE "." "," FILE_VERSION_NUMBERS "${FILE_VERSION}")
+set(DRIVER_VERSION "$ENV{DUCKDB_ODBC_VERSION}")
+string(REPLACE "." "," DRIVER_VERSION_NUMBERS "${DRIVER_VERSION}")
 configure_file(duckdb_odbc_version.h.in duckdb_odbc_version.h @ONLY)
 include_directories(${CMAKE_CURRENT_BINARY_DIR})
 

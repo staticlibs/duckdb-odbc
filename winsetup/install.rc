@@ -2,8 +2,8 @@
 #include "duckdb_odbc_version.h"
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION FILE_VERSION_NUMBERS
-PRODUCTVERSION PRODUCT_VERSION_NUMBERS
+FILEVERSION DRIVER_VERSION_NUMBERS
+PRODUCTVERSION DRIVER_VERSION_NUMBERS
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -13,11 +13,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "DuckDB Foundation"
             VALUE "FileDescription", "DuckDB ODBC Driver Installation"
-            VALUE "FileVersion", FILE_VERSION_STRING
+            VALUE "FileVersion", DRIVER_VERSION_STRING
             VALUE "InternalName", "odbc_install.exe"
             VALUE "OriginalFilename", "odbc_install.exe"
             VALUE "ProductName", "DuckDB ODBC Driver"
-            VALUE "ProductVersion", PRODUCT_VERSION_STRING
+            VALUE "ProductVersion", DRIVER_VERSION_STRING
         END
     END
     BLOCK "VarFileInfo"

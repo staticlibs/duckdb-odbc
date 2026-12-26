@@ -78,22 +78,18 @@ fn duckdb_version(lock: &str) -> [u32; 3] {
     [encoded / 10_000, encoded / 100 % 100, encoded % 100]
 }
 
-/// The version that Windows shows in the properties of the DLL. The file version is 210.0.0.0 for DuckDB 2.1.0: installers
-/// compare it, and the releases have had it in this form. The product version is the driver version as it is.
+/// The version that Windows shows in the properties of the DLL
 #[cfg(windows)]
 fn add_version_info([major, minor, patch, revision]: [u32; 4]) {
     use std::{fs, path::Path};
 
     let template = "duckdb_odbc.rc.in";
     println!("cargo:rerun-if-changed={template}");
-    let file = format!("{major}{minor}{patch}.{revision}.0.0");
-    let product = format!("{major}.{minor}.{patch}.{revision}");
+    let version = format!("{major}.{minor}.{patch}.{revision}");
     let resource = fs::read_to_string(template)
         .expect("Cannot read the resource template")
-        .replace("${FILE_COMMA_VERSION}", &file.replace('.', ","))
-        .replace("${FILE_DOT_VERSION}", &file)
-        .replace("${PRODUCT_COMMA_VERSION}", &product.replace('.', ","))
-        .replace("${PRODUCT_DOT_VERSION}", &product);
+        .replace("${COMMA_VERSION}", &version.replace('.', ","))
+        .replace("${DOT_VERSION}", &version);
     let path = Path::new(&env::var("OUT_DIR").unwrap()).join("duckdb_odbc.rc");
     fs::write(&path, resource).expect("Cannot write the resource file");
     embed_resource::compile(&path, embed_resource::NONE)

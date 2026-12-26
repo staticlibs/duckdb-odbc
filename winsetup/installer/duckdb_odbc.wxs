@@ -112,8 +112,8 @@
         <!-- The old version is removed after the new one is installed. Removed first, it would take the settings of the
              data source with it. -->
         <MajorUpgrade Schedule="afterInstallExecute" AllowDowngrades="no" AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A later version of [ProductName] is already installed. Setup will now exit." IgnoreRemoveFailure="no" />
-        <!-- "a": files are always replaced. The version of the driver file is only the one of DuckDB, without this Windows
-             Installer would keep the old driver in an upgrade to another build with the same DuckDB. -->
+        <!-- "a": files are always replaced. Without this Windows Installer would keep the old driver in an upgrade to
+             another build with the same file version, for example from a development build to the release. -->
         <Property Id="REINSTALLMODE" Value="amus" />
         <!-- An upgrade stays in the directory of the old version, unless another one is specified -->
         <Property Id="PREVIOUSFOLDER" Secure="yes">

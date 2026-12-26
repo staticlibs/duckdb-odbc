@@ -65,8 +65,8 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION FILE_VERSION_NUMBERS
- PRODUCTVERSION PRODUCT_VERSION_NUMBERS
+ FILEVERSION DRIVER_VERSION_NUMBERS
+ PRODUCTVERSION DRIVER_VERSION_NUMBERS
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -83,11 +83,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "DuckDB Engineering B.V."
             VALUE "FileDescription", "DuckDB ODBC Setup DLL"
-            VALUE "FileVersion", FILE_VERSION_STRING
+            VALUE "FileVersion", DRIVER_VERSION_STRING
             VALUE "InternalName", "duckdb_odbc_setup.dll"
             VALUE "OriginalFilename", "duckdb_odbc_setup.dll"
             VALUE "ProductName", "DuckDB"
-            VALUE "ProductVersion", PRODUCT_VERSION_STRING
+            VALUE "ProductVersion", DRIVER_VERSION_STRING
         END
     END
     BLOCK "VarFileInfo"
