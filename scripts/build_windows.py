@@ -66,7 +66,7 @@ def main():
             sys.exit(f'ERROR: {tool} is not found, see winsetup/installer/README.md')
     vcvars = find_vcvars()
     # for the driver and the setup library
-    os.environ['DUCKDB_ODBC_VERSION'] = '.'.join(map(str, driver_version()))
+    os.environ['DUCKDB_ODBC_VERSION'] = driver_version()
     print(f"Driver version: {os.environ['DUCKDB_ODBC_VERSION']}", flush=True)
     BIN_DIR.mkdir(parents=True, exist_ok=True)
 

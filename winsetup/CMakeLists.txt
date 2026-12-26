@@ -3,15 +3,19 @@ project(odbc_install)
 
 find_package(ODBC REQUIRED)
 
-# the same version as in the driver, see scripts/driver_version.py
-if(NOT "$ENV{DUCKDB_ODBC_VERSION}" MATCHES
-   "^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$")
-  message(
-    FATAL_ERROR
-      "Set the environment variable DUCKDB_ODBC_VERSION to the output of scripts/driver_version.py"
-  )
-endif()
+# the same version as in the driver
 set(DRIVER_VERSION "$ENV{DUCKDB_ODBC_VERSION}")
+if(NOT DRIVER_VERSION)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  execute_process(
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_LIST_DIR}/../scripts/driver_version.py
+    OUTPUT_VARIABLE DRIVER_VERSION
+    OUTPUT_STRIP_TRAILING_WHITESPACE)
+endif()
+if(NOT DRIVER_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$")
+  message(FATAL_ERROR "The version of the driver is wrong: ${DRIVER_VERSION}")
+endif()
 string(REPLACE "." "," DRIVER_VERSION_NUMBERS "${DRIVER_VERSION}")
 configure_file(duckdb_odbc_version.h.in duckdb_odbc_version.h @ONLY)
 include_directories(${CMAKE_CURRENT_BINARY_DIR})

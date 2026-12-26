@@ -27,7 +27,6 @@ To do them one by one, run in the "x64 Native Tools Command Prompt" of Visual St
 
 ```
 mkdir build\release\bin
-for /f %v in ('python scripts\driver_version.py') do set DUCKDB_ODBC_VERSION=%v
 
 rem driver
 cargo build --release --package duckdb_odbc
@@ -52,7 +51,9 @@ The script copies these files to `dist`, downloads the Power Query connector and
 Versions
 --------
 
-`scripts\driver_version.py` finds the version of the driver: the version of DuckDB in `Cargo.lock` and the revision of the driver. The revision comes from `OVERRIDE_GIT_DESCRIBE` or from the tag of the commit, for example `v2.0.1.0`, and is 0 in other builds. It fails if the tag has another DuckDB version. `DUCKDB_ODBC_VERSION` passes the version to the builds of the driver, of the setup library and of `odbc_install.exe`; the installer reads it from the built files.
+`scripts\driver_version.py` finds the version of the driver, for example `2.1.0.1`: the version of DuckDB and the revision of the driver. It uses the environment variable `DUCKDB_ODBC_VERSION`, then `OVERRIDE_GIT_DESCRIBE` or the tag of the commit, for example `v2.1.0.1`, and then `DEFAULT_VERSION` in the script. It fails if `Cargo.lock` has another DuckDB version, so change `DEFAULT_VERSION` when DuckDB is updated.
+
+No variable has to be set. Only if the files of a release are built one by one with the commands above, set `DUCKDB_ODBC_VERSION` first: `cargo` does not look at the tag. The installer reads the version from the built files.
 
 Windows Installer compares only three numbers, 255.255.65535 at most. The version of the package is `major.minor.(patch * 1000 + driver revision * 100 + installer revision)`:
 
