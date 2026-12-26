@@ -6,7 +6,7 @@
         <?error Use create_installer.py to build the installer ?>
     <?endif ?>
     <?ifndef ProductName ?>
-        <?define ProductName = "DuckDB ODBC (EXPERIMENTAL)" ?>
+        <?define ProductName = "DuckDB ODBC" ?>
     <?endif ?>
     <?ifndef UpgradeCode ?>
         <?define UpgradeCode = "9f5a6af8-f6e2-11ef-a350-e86a6416a6f5" ?>

@@ -22,7 +22,7 @@ from msi_log import HKCU, HKLM, MsiLog
 real = os.environ.get("INSTALLER_TEST_REAL") == "1"
 if real:
   names = {
-    "ProductName": "DuckDB ODBC (EXPERIMENTAL)",
+    "ProductName": "DuckDB ODBC",
     "UpgradeCode": "9f5a6af8-f6e2-11ef-a350-e86a6416a6f5",
     "DirectoryName": "DuckDB",
     "DriverComponentGuid": "3623741A-153B-5EB4-A78C-7BFC12670D82",

@@ -1,7 +1,7 @@
 ﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
     <!-- The package of the release experimental-1, for the upgrade test. Only the names are variables, and it has no
          fixed ProductCode. Do not update it. -->
-    <Package Language="1033" Manufacturer="DuckDB Foundation" Name="$(ProductName)" Scope="perMachine" UpgradeCode="$(UpgradeCode)" Version="121.1.1.0" InstallerVersion="200">
+    <Package Language="1033" Manufacturer="DuckDB Foundation" Name="$(ProductName) (EXPERIMENTAL)" Scope="perMachine" UpgradeCode="$(UpgradeCode)" Version="121.1.1.0" InstallerVersion="200">
 
         <StandardDirectory Id="ProgramFiles64Folder">
             <Directory Id="INSTALLFOLDER" Name="$(DirectoryName)">

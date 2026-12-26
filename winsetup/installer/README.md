@@ -1,5 +1,5 @@
-DuckDB ODBC Installer (EXPERIMENTAL)
-------------------------------------
+DuckDB ODBC Installer
+---------------------
 
 MSI installer for the [DuckDB ODBC driver on Windows](https://duckdb.org/docs/stable/clients/odbc/windows.html), created with the [WiX Toolset](https://en.wikipedia.org/wiki/WiX). Intended as a replacement for `odbc_install.exe`.
 

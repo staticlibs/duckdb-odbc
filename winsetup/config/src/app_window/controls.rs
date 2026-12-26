@@ -82,7 +82,7 @@ impl ui::Controls for AppWindowControls {
             .size((720, 480))
             .icon(Some(&self.icon))
             .center(true)
-            .title("DuckDB ODBC Configuration [EXPERIMENTAL]")
+            .title("DuckDB ODBC Configuration")
             .build(&mut self.window)?;
 
         // menu

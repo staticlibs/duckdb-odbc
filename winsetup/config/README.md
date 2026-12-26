@@ -1,5 +1,5 @@
-DuckDB ODBC Configuration Utility (EXPERIMENTAL)
-------------------------------------------------
+DuckDB ODBC Configuration Utility
+---------------------------------
 
 [DuckDB ODBC driver on Windows](https://duckdb.org/docs/stable/clients/odbc/windows.html) can be managed using `odbcad32.exe` system utility or directly using Windows Registry editor.
 
