@@ -5,14 +5,6 @@ fn main() {
     let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     let unix = env::var("CARGO_CFG_UNIX").is_ok();
 
-    let version = driver_version();
-    let [major, minor, patch, revision] = version;
-    // SQL_DRIVER_VER is "##.##.####" and optionally the version in the form of the driver
-    println!(
-        "cargo:rustc-env=SQL_DRIVER_VER={major:02}.{minor:02}.{:04} {major}.{minor}.{patch}.{revision}",
-        patch * 100 + revision
-    );
-
     // A driver loaded next to a driver manager must call its own SQL* functions, not the manager's.
     if target_os == "linux" {
         println!("cargo:rustc-cdylib-link-arg=-Wl,-Bsymbolic");
@@ -25,7 +17,7 @@ fn main() {
         println!("cargo:rustc-link-lib=user32");
         println!("cargo:rustc-link-lib=legacy_stdio_definitions");
         #[cfg(windows)]
-        add_version_info(version);
+        add_version_info(driver_version());
     } else if unix {
         println!("cargo:rerun-if-env-changed=ODBCINST_LIB_DIR");
         println!("cargo:rerun-if-env-changed=ODBCINST_STATIC");
@@ -44,6 +36,7 @@ fn main() {
 
 /// DuckDB's three numbers and the revision of the driver. CI and build_windows.py take it from scripts/driver_version.py,
 /// other builds have the revision 0.
+#[cfg(windows)]
 fn driver_version() -> [u32; 4] {
     println!("cargo:rerun-if-env-changed=DUCKDB_ODBC_VERSION");
     println!("cargo:rerun-if-changed=../../Cargo.lock");
@@ -68,6 +61,7 @@ fn driver_version() -> [u32; 4] {
 }
 
 /// It is encoded in the version of libduckdb-sys: 1.20100.0 has DuckDB 2.1.0.
+#[cfg(windows)]
 fn duckdb_version(lock: &str) -> [u32; 3] {
     let encoded: u32 = lock
         .lines()

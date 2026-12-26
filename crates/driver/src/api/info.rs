@@ -408,7 +408,7 @@ unsafe fn info_value(
             SQL_DM_VER => Str(format!("{SQL_SPEC_MAJOR}.{SQL_SPEC_MINOR}.####.####")),
             SQL_DRIVER_AWARE_POOLING_SUPPORTED => UInteger(SQL_DRIVER_AWARE_POOLING_NOT_CAPABLE),
             SQL_DRIVER_ODBC_VER => Str("03.51".to_owned()),
-            SQL_DRIVER_VER => Str(env!("SQL_DRIVER_VER").to_owned()),
+            SQL_DRIVER_VER => Str("03.51.0000".to_owned()),
             SQL_DROP_ASSERTION | SQL_DROP_CHARACTER_SET | SQL_DROP_COLLATION | SQL_DROP_DOMAIN => {
                 UInteger(0)
             }
