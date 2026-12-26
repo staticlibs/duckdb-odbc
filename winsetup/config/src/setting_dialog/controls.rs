@@ -56,7 +56,7 @@ impl ui::Controls for SettingDialogControls {
             .build(&mut self.icon)?;
 
         nwg::Window::builder()
-            .size((480, 210))
+            .size((480, 220))
             .icon(Some(&self.icon))
             .center(true)
             .title("Change Setting")
@@ -133,6 +133,7 @@ impl ui::Controls for SettingDialogControls {
             .parent(&self.window)
             .build(&mut self.close_button)?;
 
+        common::center_text(&[&self.name_input, &self.default_value_input, &self.dsn_value_input])?;
         self.layout.build(&self)?;
 
         Ok(())

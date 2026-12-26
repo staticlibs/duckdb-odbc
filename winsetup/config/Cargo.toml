@@ -15,11 +15,8 @@ serde_json = "1.0"
 nwg = {version = "1.1", package = "native-windows-gui", features = ["all", "flexbox"]}
 nwg_ui = "1.1"
 wildmatch = "2.1.1"
-winapi = { version = "0.3.9", features = ["shellapi", "winuser"] }
+winapi = { version = "0.3.9", features = ["commctrl", "minwindef", "shellapi", "windef", "wingdi", "winuser"] }
 winreg = "0.55"
-
-[dev-dependencies]
-winapi = { version = "0.3.9", features = ["commctrl", "minwindef", "windef", "wingdi", "winuser"] }
 
 # The forks of these libraries
 [patch.crates-io]

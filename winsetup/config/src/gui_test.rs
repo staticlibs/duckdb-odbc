@@ -29,6 +29,7 @@ use std::time::Instant;
 
 use winapi::shared::minwindef::LPARAM;
 use winapi::shared::minwindef::WPARAM;
+use winapi::shared::windef;
 use winapi::shared::windef::HDC;
 use winapi::shared::windef::HWND;
 use winapi::um::commctrl;
@@ -208,7 +209,29 @@ fn user_dsn_value(dsn: &str, name: &str) -> Option<String> {
         .and_then(|d| d.setting(name).map(|s| s.value.clone()))
 }
 
+/// The space above and below the text is the same in all text fields
+fn assert_text_is_centered(window: Win) {
+    for edit in window.controls("Edit") {
+        let (above, below) = unsafe {
+            let mut rect = mem::zeroed();
+            winuser::GetWindowRect(edit.0, &mut rect);
+            let mut text: windef::RECT = mem::zeroed();
+            edit.send(winuser::EM_GETRECT as u32, 0, &mut text as *mut _ as LPARAM);
+            let mut top = windef::POINT { x: 0, y: text.top };
+            winuser::ClientToScreen(edit.0, &mut top);
+            let dc = winuser::GetDC(edit.0);
+            wingdi::SelectObject(dc, edit.send(winuser::WM_GETFONT, 0, 0) as _);
+            let mut metrics = mem::zeroed();
+            wingdi::GetTextMetricsW(dc, &mut metrics);
+            winuser::ReleaseDC(edit.0, dc);
+            (top.y - rect.top, rect.bottom - top.y - metrics.tmHeight)
+        };
+        assert!(above > 0 && (above - below).abs() <= 1, "above: {}, below: {}, text: {:?}", above, below, edit.text());
+    }
+}
+
 fn picture(window: Win, name: &str) {
+    assert_text_is_centered(window);
     let dir = match env::var_os("GUI_TEST_PICTURES") {
         Some(dir) => PathBuf::from(dir),
         None => return
