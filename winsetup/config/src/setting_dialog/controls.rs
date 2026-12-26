@@ -133,7 +133,6 @@ impl ui::Controls for SettingDialogControls {
             .parent(&self.window)
             .build(&mut self.close_button)?;
 
-        common::center_text(&[&self.name_input, &self.default_value_input, &self.dsn_value_input])?;
         self.layout.build(&self)?;
 
         Ok(())

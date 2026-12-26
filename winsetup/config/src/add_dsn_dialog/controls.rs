@@ -155,7 +155,6 @@ impl ui::Controls for AddDsnDialogControls {
             .parent(&self.window)
             .build(&mut self.cancel_button)?;
 
-        common::center_text(&[&self.name_input, &self.dbpath_input, &self.init_input])?;
         self.layout.build(&self)?;
 
         Ok(())

@@ -21,7 +21,6 @@ mod config_error;
 mod system;
 pub mod registry;
 pub mod settings_list;
-mod text_input;
 
 pub use all_settings::all_settings;
 pub use all_settings::DUCKDB_VERSION;
@@ -33,6 +32,5 @@ pub use system::choose_file;
 pub use system::copy_text;
 pub use system::open_url;
 pub use system::start_as_administrator;
-pub use text_input::center_text;
 
 use nwg_ui as ui;

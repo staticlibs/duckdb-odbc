@@ -103,7 +103,7 @@ checksum = "b5e6163cb8c49088c2c36f57875e58ccd8c87c7427f7fbd50ea6710b2f3f2e8f"
 [[package]]
 name = "native-windows-gui"
 version = "1.1.0"
-source = "git+https://github.com/staticlibs/native-windows-gui?rev=08418be408b0486dfbf88b957b91dc059e7a99bb#08418be408b0486dfbf88b957b91dc059e7a99bb"
+source = "git+https://github.com/staticlibs/native-windows-gui?rev=f13a971876b5e69a7c3150ed51885819d7fa75c7#f13a971876b5e69a7c3150ed51885819d7fa75c7"
 dependencies = [
  "bitflags",
  "newline-converter",

@@ -232,7 +232,6 @@ impl ui::Controls for AppWindowControls {
             .parent(&self.window)
             .build(&mut self.add_dsn_notice)?;
 
-        common::center_text(&[&self.filter_input, &self.conn_str_input])?;
         self.layout.build(&self)?;
 
         Ok(())
